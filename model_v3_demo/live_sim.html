@@ -1,0 +1,733 @@
+<title>QKD Protocol Bench</title>
+<meta name="description" content="Physical BB84 vs SARG04 simulator: weak coherent pulses, channel loss, detector noise, intercept-resend and photon-number-splitting attacks, decoy states, Cascade, privacy amplification and one-time-pad encryption.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+  :root{
+    --bg:#f6f7f2; --surface:#ffffff; --surface-2:#edf0e7; --surface-3:#e3e8dc; --border:#d7ddcd;
+    --text:#141b14; --text-muted:#5b6459; --text-faint:#858d7b;
+    --accent:#1f8f4e; --accent-strong:#146638; --accent-soft:rgba(31,143,78,.12);
+    --bb:#b3691a; --bb-soft:rgba(179,105,26,.13);
+    --danger:#b3382b; --danger-soft:rgba(179,56,43,.12);
+    --grid-line:rgba(20,27,20,.07);
+    --shadow:0 1px 2px rgba(20,27,20,.04),0 8px 24px -12px rgba(20,27,20,.12);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0d130e; --surface:#131b14; --surface-2:#182018; --surface-3:#212c21; --border:#2a352a;
+      --text:#e9f0e6; --text-muted:#a2ad9b; --text-faint:#6f7a6c;
+      --accent:#3fcf7f; --accent-strong:#6fe0a0; --accent-soft:rgba(63,207,127,.14);
+      --bb:#e0a24a; --bb-soft:rgba(224,162,74,.15);
+      --danger:#ef7566; --danger-soft:rgba(239,117,102,.15);
+      --grid-line:rgba(233,240,230,.08);
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 28px -14px rgba(0,0,0,.6);
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0d130e; --surface:#131b14; --surface-2:#182018; --surface-3:#212c21; --border:#2a352a;
+    --text:#e9f0e6; --text-muted:#a2ad9b; --text-faint:#6f7a6c;
+    --accent:#3fcf7f; --accent-strong:#6fe0a0; --accent-soft:rgba(63,207,127,.14);
+    --bb:#e0a24a; --bb-soft:rgba(224,162,74,.15);
+    --danger:#ef7566; --danger-soft:rgba(239,117,102,.15);
+    --grid-line:rgba(233,240,230,.08);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 28px -14px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;}
+  body{
+    background:radial-gradient(circle at 1px 1px,var(--grid-line) 1px,transparent 1px) 0 0/22px 22px,var(--bg);
+    color:var(--text); font-family:'Sora',ui-sans-serif,system-ui,sans-serif;
+    padding-inline:20px; padding-block:26px 60px; max-width:1240px; margin:0 auto;
+  }
+  .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;}
+  h1,h2,h3{text-wrap:balance;margin:0;}
+
+  header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;
+    margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--border);}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+  header.top h1{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.01em;}
+  header.top p{margin:6px 0 0;color:var(--text-muted);font-size:14px;max-width:66ch;line-height:1.5;}
+  .theme-toggle{font-family:'IBM Plex Mono',monospace;font-size:12px;background:var(--surface);border:1px solid var(--border);
+    border-radius:8px;padding:7px 11px;color:var(--text-muted);cursor:pointer;}
+  .theme-toggle:hover{color:var(--text);}
+
+  .layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;}
+  @media (max-width:900px){.layout{grid-template-columns:1fr;}}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);}
+
+  /* controls */
+  .controls{padding:16px 16px 18px;position:sticky;top:16px;display:flex;flex-direction:column;gap:14px;
+    max-height:calc(100vh - 32px);overflow-y:auto;}
+  @media (max-width:900px){.controls{position:static;max-height:none;}}
+  .group-title{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);font-weight:700;margin-bottom:-4px;}
+  .field label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;font-weight:600;margin-bottom:6px;}
+  .field .val{font-family:'IBM Plex Mono',monospace;color:var(--accent-strong);font-weight:600;font-size:12px;white-space:nowrap;}
+  .hint{font-size:11.5px;color:var(--text-faint);line-height:1.45;margin-top:4px;}
+  input[type=range]{width:100%;appearance:none;height:4px;border-radius:3px;background:var(--surface-3);outline:none;}
+  input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent);
+    border:3px solid var(--surface);box-shadow:0 0 0 1px var(--accent);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);
+    box-shadow:0 0 0 1px var(--accent);cursor:pointer;}
+  input[type=range]:focus-visible,button:focus-visible,input[type=text]:focus-visible,input[type=number]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .seg{display:grid;grid-template-columns:repeat(var(--cols,2),1fr);gap:5px;}
+  .seg button{font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:8px 6px;border-radius:8px;border:1px solid var(--border);
+    background:var(--surface-2);color:var(--text-muted);cursor:pointer;line-height:1.25;}
+  .seg button.active{background:var(--accent-soft);border-color:var(--accent);color:var(--text);font-weight:600;}
+  .toggle{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:600;}
+  .switch{position:relative;width:38px;height:21px;border-radius:12px;background:var(--surface-3);border:1px solid var(--border);cursor:pointer;flex:none;}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--text-faint);transition:left .15s,background .15s;}
+  .switch[aria-checked="true"]{background:var(--accent-soft);border-color:var(--accent);}
+  .switch[aria-checked="true"]::after{left:19px;background:var(--accent);}
+  input[type=text],input[type=number]{width:100%;font-family:'IBM Plex Mono',monospace;font-size:12.5px;padding:7px 9px;border-radius:8px;
+    border:1px solid var(--border);background:var(--surface-2);color:var(--text);}
+  .divider{height:1px;background:var(--border);}
+  .status-line{font-size:11.5px;color:var(--text-faint);font-family:'IBM Plex Mono',monospace;display:flex;align-items:center;gap:6px;}
+  .pulse-live{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+  .busy .pulse-live{animation:pulse .8s ease-in-out infinite;background:var(--bb);}
+  @keyframes pulse{0%,100%{opacity:.3;}50%{opacity:1;}}
+  @media (prefers-reduced-motion:reduce){.busy .pulse-live{animation:none;}}
+
+  /* results */
+  .results{display:flex;flex-direction:column;gap:16px;min-width:0;}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:680px){.cards{grid-template-columns:1fr;}}
+  .proto-card{padding:16px 16px 14px;border-top:3px solid var(--c);}
+  .proto-card.bb{--c:var(--bb);} .proto-card.sg{--c:var(--accent);}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;}
+  .card-head h3{font-size:17px;font-weight:800;}
+  .card-head .sub{font-size:11px;color:var(--text-faint);font-family:'IBM Plex Mono',monospace;}
+  .pill{font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:3px 9px;border-radius:20px;font-weight:600;white-space:nowrap;}
+  .pill.ok{background:var(--accent-soft);color:var(--accent-strong);}
+  .pill.abort{background:var(--danger-soft);color:var(--danger);}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .tile{background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:8px 9px;}
+  .tile .l{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);margin-bottom:3px;}
+  .tile .v{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;}
+  .tile .s{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-faint);margin-top:2px;}
+  .tile.warn .v{color:var(--danger);}
+  .tile.hi .v{color:var(--c);}
+  .sec{margin-top:10px;font-size:11.5px;color:var(--text-muted);line-height:1.45;font-family:'IBM Plex Mono',monospace;}
+  .sec b{color:var(--text);}
+  .sec .pass{color:var(--accent-strong);font-weight:700;} .sec .fail{color:var(--danger);font-weight:700;}
+
+  .block{padding:16px 16px 14px;}
+  .block-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+  .block h3{font-size:15px;font-weight:700;}
+  .block .desc{font-size:12.5px;color:var(--text-muted);margin:2px 0 12px;line-height:1.5;max-width:80ch;}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-muted);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .sw{width:16px;height:3px;border-radius:2px;display:inline-block;}
+  .sw.dash{background:none!important;border-top:3px dashed var(--sc);height:0;}
+  svg text{fill:var(--text-faint);font-family:'IBM Plex Mono',monospace;}
+
+  .funnel{display:grid;grid-template-columns:120px 1fr 1fr;gap:6px 12px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;align-items:center;}
+  .funnel .h{color:var(--text-faint);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;}
+  .bar-wrap{position:relative;height:22px;background:var(--surface-2);border-radius:5px;overflow:hidden;}
+  .bar{position:absolute;inset:0 auto 0 0;border-radius:5px;}
+  .bar.bb{background:var(--bb-soft);border-right:2px solid var(--bb);}
+  .bar.sg{background:var(--accent-soft);border-right:2px solid var(--accent);}
+  .bar-label{position:relative;padding-left:8px;line-height:22px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  @media (max-width:560px){.funnel{grid-template-columns:86px 1fr 1fr;font-size:10.5px;}}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:760px){.two{grid-template-columns:1fr;}}
+
+  .otp{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;align-items:baseline;}
+  .otp .k{color:var(--text-faint);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;}
+  .otp .x{word-break:break-all;color:var(--text);}
+  .otp-proto{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);}
+  .otp-proto:first-of-type{margin-top:0;padding-top:0;border-top:none;}
+  .otp-proto h4{margin:0 0 6px;font-size:12.5px;font-weight:700;}
+
+  .scroller{overflow-x:auto;}
+  table.log{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:11.5px;}
+  table.log th{text-align:left;font-weight:600;color:var(--text-faint);font-size:10px;text-transform:uppercase;letter-spacing:.04em;
+    padding:6px 7px;border-bottom:1px solid var(--border);white-space:nowrap;}
+  table.log td{padding:6px 7px;border-bottom:1px solid var(--border);color:var(--text-muted);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  table.log tr:last-child td{border-bottom:none;}
+  .chip{padding:1px 7px;border-radius:20px;font-size:10px;font-weight:600;}
+  .chip.k{background:var(--accent-soft);color:var(--accent-strong);}
+  .chip.d{background:var(--surface-3);color:var(--text-faint);}
+  .chip.e{background:var(--danger-soft);color:var(--danger);}
+
+  .validate{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .vchip{font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:4px 9px;border-radius:7px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);}
+  .vchip b{color:var(--text);}
+
+  footer{margin-top:24px;font-size:12px;color:var(--text-faint);line-height:1.65;}
+  footer h4{font-size:12px;color:var(--text-muted);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.06em;}
+  footer ol{margin:4px 0 0;padding-left:18px;}
+</style>
+
+<header class="top">
+  <div>
+    <div class="eyebrow"><span class="dot"></span> Live simulation · v3 · physical model</div>
+    <h1>QKD Protocol Bench</h1>
+    <p>BB84 and SARG04 run on the same simulated photons: weak coherent pulses, channel loss, detector noise, a real eavesdropper, decoy states, Cascade error correction, privacy amplification, then a one-time-pad message. Change any control and the whole pipeline reruns.</p>
+  </div>
+  <button class="theme-toggle" id="themeToggle" type="button">Theme: System</button>
+</header>
+
+<div class="layout">
+  <aside class="panel controls" id="controls">
+    <div class="group-title">Setup</div>
+    <div class="seg" style="--cols:2" id="presetSeg">
+      <button type="button" data-v="desk" class="active">Desk rig<br>520 nm · 1 m</button>
+      <button type="button" data-v="fiber">Fibre<br>GYS 1550 nm</button>
+    </div>
+    <div class="field" id="distField">
+      <label for="dist">Fibre distance <span class="val" id="distVal">25 km</span></label>
+      <input type="range" id="dist" min="0" max="120" step="1" value="25">
+    </div>
+
+    <div class="divider"></div>
+    <div class="group-title">Source</div>
+    <div class="field">
+      <label for="mu">Mean photon number μ <span class="val" id="muVal">0.50</span></label>
+      <input type="range" id="mu" min="0.02" max="1.2" step="0.01" value="0.5">
+      <div class="hint" id="photonHint"></div>
+    </div>
+    <div class="toggle"><span>Decoy states (vacuum + weak)</span><button type="button" class="switch" id="decoySw" role="switch" aria-checked="true" aria-label="Decoy states"></button></div>
+    <div class="field" id="nuField">
+      <label for="nu">Weak decoy ν <span class="val" id="nuVal">0.10</span></label>
+      <input type="range" id="nu" min="0.02" max="0.3" step="0.01" value="0.1">
+    </div>
+
+    <div class="divider"></div>
+    <div class="group-title">Detector &amp; optics</div>
+    <div class="field">
+      <label for="etaB"><span>Detector efficiency η<sub>Bob</sub></span> <span class="val" id="etaBVal">60%</span></label>
+      <input type="range" id="etaB" min="0.5" max="90" step="0.5" value="60">
+    </div>
+    <div class="field">
+      <label for="ed"><span>Misalignment e<sub>d</sub></span> <span class="val" id="edVal">1.0%</span></label>
+      <input type="range" id="ed" min="0" max="80" step="1" value="10">
+    </div>
+    <div class="field">
+      <label for="pd">Dark-count probability <span class="val" id="pdVal">1e-5</span></label>
+      <input type="range" id="pd" min="-8" max="-3" step="0.1" value="-5">
+    </div>
+
+    <div class="divider"></div>
+    <div class="group-title">Eavesdropper</div>
+    <div class="seg" style="--cols:3" id="attackSeg">
+      <button type="button" data-v="none" class="active">None</button>
+      <button type="button" data-v="intercept">Intercept<br>resend</button>
+      <button type="button" data-v="pns">Photon-number splitting</button>
+    </div>
+    <div class="hint" id="attackHint"></div>
+
+    <div class="divider"></div>
+    <div class="group-title">Run</div>
+    <div class="field">
+      <label for="npulses">Pulses sent <span class="val" id="npVal">400k</span></label>
+      <input type="range" id="npulses" min="0" max="7" step="1" value="2">
+    </div>
+    <div class="field">
+      <label for="seed">Random seed</label>
+      <input type="number" id="seed" value="42" min="0" step="1">
+      <div class="hint">Same seed + same settings = identical run, every time.</div>
+    </div>
+    <div class="field">
+      <label for="msg">Message to encrypt</label>
+      <input type="text" id="msg" value="MPSTME QKD DEMO" maxlength="64">
+    </div>
+    <div class="status-line" id="statusLine"><span class="pulse-live"></span><span id="statusText">ready</span></div>
+  </aside>
+
+  <main class="results">
+    <div class="cards" id="cards"></div>
+
+    <section class="panel block">
+      <div class="block-head">
+        <h3>Where the bits go</h3>
+        <div class="legend"><span><i class="sw" style="background:var(--bb)"></i>BB84</span><span><i class="sw" style="background:var(--accent)"></i>SARG04</span></div>
+      </div>
+      <p class="desc">Each stage from photons sent to secret key. Bar lengths are on a log scale so the late stages stay visible.</p>
+      <div class="funnel" id="funnel"></div>
+    </section>
+
+    <section class="panel block">
+      <div class="block-head"><h3>Encrypt with the key</h3></div>
+      <p class="desc">Alice XORs the message with her final key (a one-time pad); Bob XORs the ciphertext with his independently corrected key. If the protocol aborted, there is no key to use.</p>
+      <div id="otp"></div>
+    </section>
+
+    <section class="panel block">
+      <div class="block-head">
+        <h3>Secret key rate vs distance: literature benchmark</h3>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--bb)"></i>BB84 + decoy</span>
+          <span><i class="sw dash" style="--sc:var(--bb)"></i>BB84, GLLP</span>
+          <span><i class="sw" style="background:var(--accent)"></i>SARG04 + decoy</span>
+          <span><i class="sw dash" style="--sc:var(--accent)"></i>SARG04, no decoy</span>
+        </div>
+      </div>
+      <p class="desc">Asymptotic one-way key rate with optimal μ at every distance, GYS fibre parameters (α = 0.21 dB/km, η<sub>Bob</sub> = 4.5%, e<sub>d</sub> = 3.3%, p<sub>dark</sub> = 1.7×10⁻⁶, f = 1.22), security bounds of Tamaki–Lo and Fung–Tamaki–Lo 2006. Computed live in this page; the chips compare the computed maximum distances with the published ones.</p>
+      <div class="scroller"><svg id="krChart" viewBox="0 0 680 290" width="100%" style="display:block;min-width:460px;"></svg></div>
+      <div class="validate" id="validate"></div>
+    </section>
+
+    <div class="two">
+      <section class="panel block">
+        <div class="block-head"><h3>Photons per pulse</h3></div>
+        <p class="desc">P(n) = e<sup>−μ</sup>μ<sup>n</sup>/n!. Pulses with n ≥ 2 are what a photon-number-splitting attack exploits.</p>
+        <svg id="photonChart" viewBox="0 0 320 170" width="100%" style="display:block"></svg>
+      </section>
+      <section class="panel block">
+        <div class="block-head"><h3>Decoy-state check</h3></div>
+        <p class="desc">Single-photon yield Y1: the simulator's true value next to the lower bound Alice and Bob can prove from signal, decoy and vacuum statistics (3σ bounds).</p>
+        <svg id="decoyChart" viewBox="0 0 320 170" width="100%" style="display:block"></svg>
+      </section>
+    </div>
+
+    <section class="panel block">
+      <div class="block-head"><h3>Pulse trace</h3><span class="hint mono">first 12 pulses of this run · same pulses, two sifting rules</span></div>
+      <div class="scroller">
+        <table class="log">
+          <thead><tr><th>#</th><th>Type</th><th>n</th><th>Alice</th><th>Eve</th><th>Bob basis</th><th>Click</th><th>Outcome</th><th>BB84</th><th>SARG04</th></tr></thead>
+          <tbody id="traceBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <h4>Model</h4>
+  Source: phase-randomised weak coherent pulses, n ~ Poisson(μ). Channel: each photon survives with η = 10<sup>−loss/10</sup>·η<sub>Bob</sub>; misalignment flips the outcome with probability e<sub>d</sub>; dark counts give a random outcome. Bases are Z (H/V) and X (±45°); every outcome is a Born-rule sample from the state vectors. BB84 keeps matching-basis clicks; SARG04 encodes the key bit in the basis (X→0, Z→1), announces a non-orthogonal pair and keeps a click only when it rules out the same-basis candidate. Intercept-resend: Eve measures in a random basis and resends. PNS: Eve counts photons (QND), stores n−1 photons of every multi-photon pulse, forwards one over a lossless line and blocks single photons to keep the signal count unchanged; for SARG04 she then applies optimal unambiguous discrimination to the announced pair (success 1 − 2<sup>−k/2</sup> with k stored photons). Post-processing: 10% parameter-estimation sample with a 3σ Wilson bound; decoy bounds of Ma–Qi–Zhao–Lo with 3σ fluctuations; GLLP / SARG04 tagging when decoys are off; Cascade (4 passes) with every revealed parity counted as leakage plus a 64-bit verification hash; Toeplitz-hash privacy amplification with a 2·log<sub>2</sub>(1/ε) margin, ε = 10<sup>−10</sup>. The security check requires the bits removed by privacy amplification to cover everything Eve actually holds (bits she knows with certainty plus EC leakage). This is a necessary condition, not a composable finite-key proof. The desk preset uses representative 520 nm free-space and silicon-SPAD values, not measurements from our rig; the rig itself is a bright classical-laser analogy, far above the single-photon regime modelled here.
+  <h4>References</h4>
+  <ol>
+    <li>Bennett &amp; Brassard, Proc. IEEE ICCSSP (1984), BB84.</li>
+    <li>Scarani, Acín, Ribordy, Gisin, Phys. Rev. Lett. 92, 057901 (2004), SARG04.</li>
+    <li>Brassard, Lütkenhaus, Mor, Sanders, Phys. Rev. Lett. 85, 1330 (2000), photon-number splitting.</li>
+    <li>Gottesman, Lo, Lütkenhaus, Preskill, Quant. Inf. Comput. 4, 325 (2004), GLLP.</li>
+    <li>Lo, Ma, Chen, Phys. Rev. Lett. 94, 230504 (2005); Ma, Qi, Zhao, Lo, Phys. Rev. A 72, 012326 (2005), decoy states.</li>
+    <li>Tamaki &amp; Lo, Phys. Rev. A 73, 010302(R) (2006); Fung, Tamaki, Lo, Phys. Rev. A 73, 012337 (2006), SARG04 security and BB84 vs SARG04.</li>
+    <li>Branciard, Gisin, Kraus, Scarani, Phys. Rev. A 72, 032301 (2005).</li>
+    <li>Gobby, Yuan, Shields, Appl. Phys. Lett. 84, 3762 (2004), GYS parameters.</li>
+    <li>Brassard &amp; Salvail, EUROCRYPT '93, Cascade; Bennett, Brassard, Crépeau, Maurer, IEEE Trans. Inf. Theory 41, 1915 (1995), privacy amplification.</li>
+  </ol>
+</footer>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- theme ---------------- */
+const root=document.documentElement, themeBtn=document.getElementById('themeToggle');
+function themeLabel(){const t=root.getAttribute('data-theme');themeBtn.textContent='Theme: '+(t?t[0].toUpperCase()+t.slice(1):'System');}
+try{const s=localStorage.getItem('qkd-theme');if(s)root.setAttribute('data-theme',s);}catch(e){}
+themeLabel();
+themeBtn.addEventListener('click',()=>{const c=root.getAttribute('data-theme');const nx=c===null?'dark':(c==='dark'?'light':null);
+  if(nx===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',nx);
+  try{localStorage.setItem('qkd-theme',nx||'');}catch(e){} themeLabel();});
+
+/* ---------------- maths helpers ---------------- */
+const LN2=Math.LN2, SQ=Math.SQRT1_2;
+function h2(x){ if(x<=0||x>=1) return 0; return -(x*Math.log(x)+(1-x)*Math.log(1-x))/LN2; }
+function entropy(p){ let s=0; for(const v of p) if(v>0) s-=v*Math.log(v)/LN2; return s; }
+function fact(n){ let f=1; for(let i=2;i<=n;i++) f*=i; return f; }
+function pois(mu,n){ return Math.exp(-mu)*Math.pow(mu,n)/fact(n); }
+function bb84Priv1(e){ return Math.max(0,1-h2(Math.min(e,0.5))); }
+function sargPriv1(e){ // Fung-Tamaki-Lo Thm 1, worst case a=e/2
+  if(e<=0) return 1; const a=e/2, pX=e-a, pY=a, pZ=1.5*e-a, pI=1-pX-pY-pZ;
+  if(pI<=0) return 0; return Math.max(0,1-(entropy([pI,pX,pY,pZ])-h2(e))); }
+function sargPhase2(e){ // min_x x e + g(x), closed form
+  if(e<=0) e=1e-12; const c=4-12*e; if(Math.abs(c)>=4) return 0.5;
+  const s=Math.sqrt(1.5/(1-c*c/16)), x=(c*s+6*Math.SQRT2)/8; return x*e+(3-2*x+s)/6; }
+function sargPriv2(e){ return Math.max(0,1-h2(Math.min(sargPhase2(e),0.5))); }
+
+/* ---------------- analytic key rates (literature) ---------------- */
+function yieldsAt(eta,pd,ed,proto){
+  const Y=new Float64Array(24),E=new Float64Array(24);
+  for(let n=0;n<24;n++){const en=1-Math.pow(1-eta,n);
+    Y[n]= proto==='bb84' ? (en+(1-en)*pd)/2 : en*(ed/2+0.25)+(1-en)*pd/2;
+    E[n]=(en*ed/2+(1-en)*pd/4)/Y[n];}
+  return {Y,E};
+}
+function keyRate(eta,pd,ed,f,proto,decoy,mu,YE){
+  const {Y,E}=YE; let Q=0,EQ=0; const P=[];
+  for(let n=0;n<24;n++){const p=pois(mu,n);P.push(p);Q+=Y[n]*p;EQ+=Y[n]*E[n]*p;}
+  const Em=EQ/Q, ec=Q*f*h2(Em);
+  if(proto==='bb84'){
+    if(decoy) return Math.max(0,-ec+Y[1]*P[1]*bb84Priv1(E[1]));
+    const om=Q-(1-P[0]-P[1])*0.5; if(om<=0) return 0;
+    return Math.max(0,-ec+om*bb84Priv1(Em*Q/om));
+  }
+  if(decoy) return Math.max(0,-ec+Y[1]*P[1]*sargPriv1(E[1])+Y[2]*P[2]*sargPriv2(E[2]));
+  const ym=0.25, om=Q-(1-P[0]-P[1]-P[2])*ym; if(om<=0) return 0;
+  const q2=Math.min(om,P[2]*ym), q1=Math.min(om-q2,P[1]*ym), eut=Math.min(0.5,Em*Q/om);
+  return Math.max(0,-ec+q1*sargPriv1(eut)+q2*sargPriv2(eut));
+}
+const MU_GRID=(()=>{const a=[];for(let i=0;i<46;i++)a.push(0.001*Math.pow(300,i/45));for(let m=0.33;m<=1.5;m+=0.03)a.push(m);return a;})();
+const GYS={alpha:0.21,etaB:0.045,pd:1.7e-6,ed:0.033,f:1.22};
+function bestRate(L,proto,decoy){
+  const eta=Math.pow(10,-GYS.alpha*L/10)*GYS.etaB, YE=yieldsAt(eta,GYS.pd,GYS.ed,proto);
+  let best=0; for(const m of MU_GRID){const r=keyRate(eta,GYS.pd,GYS.ed,GYS.f,proto,decoy,m,YE); if(r>best)best=r;} return best;
+}
+let krCache=null;
+function computeKR(){
+  const d=[]; for(let L=0;L<=160;L+=2) d.push(L);
+  const curves={bbD:[],bbN:[],sgD:[],sgN:[]};
+  for(const L of d){curves.bbD.push(bestRate(L,'bb84',true));curves.bbN.push(bestRate(L,'bb84',false));
+    curves.sgD.push(bestRate(L,'sarg04',true));curves.sgN.push(bestRate(L,'sarg04',false));}
+  function maxD(proto,decoy){let lo=0,hi=260; if(bestRate(0,proto,decoy)<=0) return 0;
+    for(let i=0;i<26;i++){const m=(lo+hi)/2; if(bestRate(m,proto,decoy)>0) lo=m; else hi=m;} return lo;}
+  return {d,curves,max:{bbD:maxD('bb84',true),sgD:maxD('sarg04',true),bbN:maxD('bb84',false),sgN:maxD('sarg04',false)}};
+}
+
+/* ---------------- seeded PRNG ---------------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* Born-rule table P0[measBasis][stateBasis][stateValue] from state vectors */
+const VEC=[[[1,0],[0,1]],[[SQ,SQ],[SQ,-SQ]]];
+const P0=[0,1].map(m=>[0,1].map(s=>[0,1].map(v=>{const d=VEC[m][0][0]*VEC[s][v][0]+VEC[m][0][1]*VEC[s][v][1];return d*d;})));
+
+/* ---------------- Monte-Carlo physical simulation ---------------- */
+function book(s,cls,n,keep,kA,kB,ek){
+  s.pulses[cls]++;
+  if(cls===0 && n===1){ s.y1n++; if(keep) s.y1k++; }
+  if(keep){ s.kept[cls]++; if(kA!==kB) s.err[cls]++; if(cls===0){ s.A.push(kA); s.B.push(kB); s.eve.push(ek?1:0);} }
+}
+function simulate(p){
+  const r=mulberry32(p.seed>>>0), N=p.N;
+  const eta=p.eta, etaB=p.etaB, pd=p.pd, ed=p.ed, mu=p.mu, nu=p.nu;
+  const inten=[mu,nu,0], pSig=p.decoy?0.8:1, pDec=p.decoy?0.15:0;
+  const expL=inten.map(x=>Math.exp(-x));
+  const detP=new Float64Array(40); for(let n=0;n<40;n++) detP[n]=1-Math.pow(1-eta,n);
+  // PNS blocking tuned to the SIGNAL gain
+  let fMulti=1,fSingle=1;
+  if(p.attack==='pns'){const g=1-Math.exp(-eta*mu), p1=pois(mu,1), pm=1-Math.exp(-mu)-p1, gm=pm*etaB;
+    if(gm>=g){fMulti=g/gm;fSingle=0;} else {fMulti=1;fSingle=Math.min(1,(g-gm)/(p1*etaB));}}
+  const mk=()=>({pulses:[0,0,0],kept:[0,0,0],err:[0,0,0],A:[],B:[],eve:[],y1k:0,y1n:0});
+  const S={bb84:mk(),sarg04:mk()}; let clicks=0; const trace=[];
+  for(let i=0;i<N;i++){
+    let u=r(); const cls = u<pSig?0:(u<pSig+pDec?1:2);
+    // Poisson (Knuth)
+    let n=0,prod=r(); const L=expL[cls]; while(prod>L){n++;prod*=r();}
+    const ab=r()<0.5?0:1, av=r()<0.5?0:1;
+    let rb=ab, rv=av, pdet=detP[n<40?n:39], kept=0, eb=-1, ev=-1, eveTxt='—';
+    if(p.attack==='intercept'){ eb=r()<0.5?0:1; ev = r()<P0[eb][ab][av]?0:1; rb=eb; rv=ev; eveTxt=(eb?'X':'Z')+ev; }
+    else if(p.attack==='pns'){ let fwd=false;
+      if(n>=2){kept=n-1;fwd=r()<fMulti;} else if(n===1){fwd=r()<fSingle;}
+      pdet=fwd?etaB:0; eveTxt = n>=2?('keeps '+kept+(fwd?', fwd 1':', block')):(n===1?(fwd?'pass':'block'):'—'); }
+    const det=r()<pdet, dark=r()<pd, click=det||dark;
+    const bb=r()<0.5?0:1;
+    let out = r()<P0[bb][rb][rv]?0:1;
+    if(r()<ed) out^=1;
+    if(!det) out = r()<0.5?0:1;
+    if(click) clicks++;
+    // BB84
+    const bbKeep = click && bb===ab;
+    // SARG04
+    const dv=r()<0.5?0:1, sameTrue= bb===ab, cand = sameTrue?av:dv, other = sameTrue?1-ab:ab;
+    const sgKeep = click && out!==cand, sgKA=1-ab, sgKB=1-other;
+    // Eve's certain knowledge
+    let bbEve=false, sgEve=false;
+    if(p.attack==='intercept'){ bbEve = eb===ab;
+      const es=eb===ab, ec=es?av:dv, eo=es?1-ab:ab; sgEve = (ev!==ec)&&((1-eo)===sgKA); }
+    else if(p.attack==='pns' && kept>=1){ bbEve=true; sgEve = r() < 1-Math.pow(SQ,kept); }
+    // bookkeeping (no per-pulse allocations: this loop runs millions of times)
+    book(S.bb84,cls,n,bbKeep,av,out,bbEve);
+    book(S.sarg04,cls,n,sgKeep,sgKA,sgKB,sgEve);
+    if(i<12) trace.push({i:i+1,cls,n,ab,av,eveTxt,bb,click,det,out:click?out:null,
+      bbKeep, bbErr:bbKeep&&av!==out, bbBit:bbKeep?out:null,
+      sgKeep, sgErr:sgKeep&&sgKA!==sgKB, sgBit:sgKeep?sgKB:null});
+  }
+  return {S,clicks,trace};
+}
+
+/* ---------------- decoy estimate (Ma-Qi-Zhao-Lo, 3 sigma) ---------------- */
+function bnd(rate,trials,u,upper){const c=rate*trials; if(c<=0) return upper?u*u/trials:0; const d=u/Math.sqrt(c); return upper?rate*(1+d):Math.max(0,rate*(1-d));}
+function decoyEst(s,mu,nu,u=3){
+  const Qm=s.kept[0]/s.pulses[0], Qn=s.kept[1]/s.pulses[1], EQn=s.err[1]/s.pulses[1], Y0=s.pulses[2]?s.kept[2]/s.pulses[2]:0;
+  const QmU=bnd(Qm,s.pulses[0],u,true), QnL=bnd(Qn,s.pulses[1],u,false), EQnU=bnd(EQn,s.pulses[1],u,true);
+  const Y0U=s.pulses[2]?bnd(Y0,s.pulses[2],u,true):0, Y0L=s.pulses[2]?bnd(Y0,s.pulses[2],u,false):0;
+  let Y1L=mu/(mu*nu-nu*nu)*(QnL*Math.exp(nu)-QmU*Math.exp(mu)*nu*nu/(mu*mu)-(mu*mu-nu*nu)/(mu*mu)*Y0U);
+  Y1L=Math.max(0,Y1L);
+  const e1U = Y1L>0 ? Math.max(0,Math.min(0.5,(EQnU*Math.exp(nu)-0.5*Y0L)/(Y1L*nu))) : 0.5;
+  const Q1L=Y1L*mu*Math.exp(-mu);
+  return {Y1L,e1U,singleFrac:Qm>0?Math.min(1,Q1L/Qm):0,Qm};
+}
+function wilsonUpper(e,k,z=3){ if(!k) return 0.5; const den=1+z*z/k, c=e+z*z/(2*k);
+  return Math.min(0.5,(c+z*Math.sqrt(e*(1-e)/k+z*z/(4*k*k)))/den); }
+
+/* ---------------- Cascade ---------------- */
+function shuffle(n,r){const a=new Int32Array(n);for(let i=0;i<n;i++)a[i]=i;for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function cascade(a,b0,qber,r,passes=4){
+  const n=a.length, b=Uint8Array.from(b0); let leak=0;
+  const k1=Math.max(4,Math.min(n,Math.round(0.73/Math.max(qber,1e-3))));
+  const perms=[], pos=[];
+  for(let p=0;p<passes;p++){ const pm = p===0?Int32Array.from({length:n},(_,i)=>i):shuffle(n,r); perms.push(pm);
+    const ps=new Int32Array(n); for(let i=0;i<n;i++) ps[pm[i]]=i; pos.push(ps); }
+  const par=(arr,pm,s,e)=>{let x=0;for(let t=s;t<e;t++)x^=arr[pm[t]];return x;};
+  function binary(pm,s,e){ while(e-s>1){ const m=s+((e-s)>>1); leak++; if(par(a,pm,s,m)!==par(b,pm,s,m)) e=m; else s=m; } return pm[s]; }
+  for(let p=0;p<passes;p++){
+    const k=k1<<p, pm=perms[p];
+    for(let s=0;s<n;s+=k){ const e=Math.min(s+k,n); leak++;
+      if(par(a,pm,s,e)!==par(b,pm,s,e)){
+        const i=binary(pm,s,e); b[i]^=1;
+        const q=[]; for(let x=0;x<p;x++) q.push([x,i]);
+        while(q.length){ const [qq,j]=q.pop(); const kk=k1<<qq, pp=pos[qq][j], ss=Math.floor(pp/kk)*kk, ee=Math.min(ss+kk,n);
+          leak++;
+          if(par(a,perms[qq],ss,ee)!==par(b,perms[qq],ss,ee)){ const j2=binary(perms[qq],ss,ee); b[j2]^=1;
+            for(let x=0;x<=p;x++) if(x!==qq) q.push([x,j2]); } }
+      }
+    }
+  }
+  return {b,leak};
+}
+
+/* ---------------- FFT-based Toeplitz hash ---------------- */
+function fft(re,im,inv){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
+  for(let len=2;len<=n;len<<=1){const ang=2*Math.PI/len*(inv?-1:1), wr=Math.cos(ang), wi=Math.sin(ang);
+    for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){
+      const ar=re[i+j],ai=im[i+j],br=re[i+j+len/2]*cr-im[i+j+len/2]*ci,bi=re[i+j+len/2]*ci+im[i+j+len/2]*cr;
+      re[i+j]=ar+br;im[i+j]=ai+bi;re[i+j+len/2]=ar-br;im[i+j+len/2]=ai-bi;
+      const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t;}}}
+  if(inv) for(let i=0;i<n;i++){re[i]/=n;im[i]/=n;}
+}
+function toeplitz(bits,outLen,seed){
+  const n=bits.length, r=mulberry32(seed), R=new Uint8Array(n+outLen-1);
+  for(let i=0;i<R.length;i++) R[i]=r()<0.5?0:1;
+  let size=1; while(size<R.length+n) size<<=1;
+  const ar=new Float64Array(size),ai=new Float64Array(size),br=new Float64Array(size),bi=new Float64Array(size);
+  for(let i=0;i<R.length;i++) ar[i]=R[i]; for(let i=0;i<n;i++) br[i]=bits[i];
+  fft(ar,ai,false); fft(br,bi,false);
+  for(let i=0;i<size;i++){const x=ar[i]*br[i]-ai[i]*bi[i], y=ar[i]*bi[i]+ai[i]*br[i]; ar[i]=x; ai[i]=y;}
+  fft(ar,ai,true);
+  const out=new Uint8Array(outLen); for(let i=0;i<outLen;i++) out[i]=Math.round(ar[i+n-1])&1; return out;
+}
+
+/* ---------------- full pipeline for one protocol ---------------- */
+function pipeline(proto,s,p){
+  const res={proto};
+  const A=Uint8Array.from(s.A), B=Uint8Array.from(s.B), nS=A.length;
+  res.sifted=nS; res.qber=s.kept[0]?s.err[0]/s.kept[0]:0;
+  res.eveFrac=s.eve.length? s.eve.reduce((x,y)=>x+y,0)/s.eve.length : 0;
+  res.trueY1=s.y1n? s.y1k/s.y1n : 0;
+  if(nS<200){res.status='abort'; res.reason='too few sifted bits'; res.final=0; return res;}
+  const r=mulberry32((p.seed+7)>>>0);
+  const idx=shuffle(nS,r), kpe=Math.max(100,Math.floor(0.1*nS));
+  let e=0; for(let t=0;t<kpe;t++) if(A[idx[t]]!==B[idx[t]]) e++;
+  const eHat=e/kpe, eUp=wilsonUpper(eHat,kpe); res.eHat=eHat; res.eUp=eUp;
+  const nK=nS-kpe, a=new Uint8Array(nK), b=new Uint8Array(nK);
+  for(let t=0;t<nK;t++){a[t]=A[idx[kpe+t]];b[t]=B[idx[kpe+t]];}
+  const mu=p.mu, P=[pois(mu,0),pois(mu,1),pois(mu,2)], Qm=s.kept[0]/s.pulses[0];
+  let frac;
+  if(p.decoy){ const d=decoyEst(s,mu,p.nu); res.decoy=d;
+    frac=d.singleFrac*(proto==='bb84'?bb84Priv1(d.e1U):sargPriv1(d.e1U)); }
+  else if(proto==='bb84'){ const om=1-(1-P[0]-P[1])*0.5/Qm; frac= om>0? om*bb84Priv1(Math.min(0.5,eUp/om)) : 0; }
+  else { const ym=0.25, oa=Qm-(1-P[0]-P[1]-P[2])*ym;
+    if(oa<=0) frac=0; else { const q2=Math.min(oa,P[2]*ym), q1=Math.min(oa-q2,P[1]*ym), eut=Math.min(0.5,eUp*Qm/oa);
+      frac=(q1*sargPriv1(eut)+q2*sargPriv2(eut))/Qm; } }
+  res.frac=frac;
+  const ec=cascade(a,b,Math.max(eHat,0.005),r); const leak=ec.leak+64;
+  let resid=0; for(let t=0;t<nK;t++) if(a[t]!==ec.b[t]) resid++;
+  const fin=Math.floor(nK*frac-leak-2*Math.log2(1e10));
+  res.nKey=nK; res.leak=leak; res.resid=resid; res.final=Math.max(0,fin);
+  const eveBits=res.eveFrac*nK; res.eveBits=Math.round(eveBits);
+  if(fin<=0){res.status='abort'; res.reason= frac<=0?'secret fraction ≤ 0': 'EC leakage exceeds secret budget'; return res;}
+  if(resid>0){res.status='abort'; res.reason='error correction failed'; return res;}
+  res.secMargin=Math.round(nK-fin-eveBits-leak); res.secPass=res.secMargin>=0;
+  const seedPA=Math.floor(r()*2147483647);
+  res.keyA=toeplitz(a,fin,seedPA); res.keyB=toeplitz(ec.b,fin,seedPA);
+  let same=true; for(let t=0;t<fin;t++) if(res.keyA[t]!==res.keyB[t]){same=false;break;}
+  res.identical=same; res.status='ok'; return res;
+}
+
+/* ---------------- UI state ---------------- */
+const $=id=>document.getElementById(id);
+const NP=[100e3,200e3,400e3,1e6,2e6,5e6,10e6,20e6];
+const PRESETS={
+  desk:{name:'desk',loss:1.5,alpha:0,etaB:60,ed:10,pd:-5},
+  fiber:{name:'fiber',loss:0,alpha:0.21,etaB:4.5,ed:33,pd:Math.log10(1.7e-6)}
+};
+const state={preset:'desk',attack:'none',decoy:true};
+
+function setSeg(id,v){ document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('active',b.dataset.v===v)); }
+document.querySelectorAll('#presetSeg button').forEach(b=>b.addEventListener('click',()=>{
+  state.preset=b.dataset.v; setSeg('presetSeg',state.preset);
+  const pr=PRESETS[state.preset];
+  $('etaB').value=pr.etaB; $('ed').value=pr.ed; $('pd').value=pr.pd.toFixed(1);
+  if(state.preset==='fiber'){ $('npulses').value=6; $('mu').value=0.47; } else { $('npulses').value=2; $('mu').value=0.5; }
+  schedule(); }));
+document.querySelectorAll('#attackSeg button').forEach(b=>b.addEventListener('click',()=>{state.attack=b.dataset.v;setSeg('attackSeg',state.attack);schedule();}));
+$('decoySw').addEventListener('click',()=>{state.decoy=!state.decoy;$('decoySw').setAttribute('aria-checked',String(state.decoy));schedule();});
+['dist','mu','nu','etaB','ed','pd','npulses'].forEach(id=>$(id).addEventListener('input',schedule));
+$('seed').addEventListener('change',schedule);
+$('msg').addEventListener('input',()=>{ if(lastRun) renderOTP(lastRun); });
+
+function params(){
+  const pr=PRESETS[state.preset], L=state.preset==='fiber'?+$('dist').value:0.001;
+  const etaB=+$('etaB').value/100, lossDb=pr.alpha*L+pr.loss;
+  return {preset:state.preset, L, mu:+$('mu').value, nu:+$('nu').value, decoy:state.decoy, etaB,
+    eta:Math.pow(10,-lossDb/10)*etaB, ed:+$('ed').value/1000, pd:Math.pow(10,+$('pd').value),
+    attack:state.attack, N:NP[+$('npulses').value], seed:Math.max(0,Math.floor(+$('seed').value||0))};
+}
+function fmtN(x){ return x>=1e6?(x/1e6).toFixed(x%1e6?1:0)+'M':(x>=1e3?(x/1e3).toFixed(0)+'k':String(x)); }
+function pct(x,d=2){ return (x*100).toFixed(d)+'%'; }
+function sci(x){ if(x===0) return '0'; const e=Math.floor(Math.log10(x)); const m=x/Math.pow(10,e); return (Math.abs(m-1)<0.05?'':m.toFixed(1)+'×')+'1e'+e; }
+
+function syncLabels(){
+  const p=params();
+  $('distField').hidden = state.preset!=='fiber';
+  $('distVal').textContent=p.L.toFixed(0)+' km';
+  $('muVal').textContent=p.mu.toFixed(2); $('nuVal').textContent=p.nu.toFixed(2);
+  $('nuField').hidden=!state.decoy;
+  if(p.nu>=p.mu){ $('nuVal').textContent=p.nu.toFixed(2)+' (must be < μ)'; }
+  $('etaBVal').textContent=(p.etaB*100).toFixed(p.etaB<0.1?1:0)+'%';
+  $('edVal').textContent=(p.ed*100).toFixed(1)+'%';
+  $('pdVal').textContent=sci(p.pd);
+  $('npVal').textContent=fmtN(p.N);
+  const p0=Math.exp(-p.mu), p1=p.mu*p0;
+  $('photonHint').textContent=`empty ${pct(p0,1)} · single ${pct(p1,1)} · multi ${pct(1-p0-p1,1)} of pulses`;
+  $('attackHint').textContent = p.attack==='none'?'No eavesdropper: errors come only from misalignment and dark counts.':
+    p.attack==='intercept'?'Eve measures every pulse in a random basis and resends what she saw. Loud: it raises the QBER.':
+    'Eve counts photons without disturbing them, keeps copies from multi-photon pulses and blocks single photons to hide the loss. Quiet: the QBER does not move.';
+}
+
+/* ---------------- rendering ---------------- */
+function tile(l,v,sub,cls){ return `<div class="tile ${cls||''}"><div class="l">${l}</div><div class="v">${v}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`; }
+function card(r,p){
+  const isBB=r.proto==='bb84', ok=r.status==='ok';
+  const name=isBB?'BB84':'SARG04', sub=isBB?'basis sifting':'pair announcement';
+  let tiles='';
+  tiles+=tile('Sifted (signal)', r.sifted.toLocaleString('en-IN'), 'of '+fmtN(p.N)+' pulses');
+  tiles+=tile('QBER', pct(r.qber), r.eUp!==undefined?'≤ '+pct(r.eUp)+' (3σ)':'', r.qber>0.11?'warn':'');
+  tiles+=tile('Eve knows', pct(r.eveFrac,1), 'before privacy amp.', r.eveFrac>0.001?'warn':'');
+  if(r.decoy) tiles+=tile('Y1 bound', r.decoy.Y1L.toExponential(2), 'true '+r.trueY1.toExponential(2));
+  else tiles+=tile('Y1 bound', 'n/a', 'decoys off (tagging)');
+  tiles+=tile('EC leak', r.leak!==undefined?r.leak.toLocaleString('en-IN')+' b':'—', r.resid!==undefined?(r.resid? r.resid+' errors left':'0 errors left'):'' );
+  tiles+=tile('Final key', r.final.toLocaleString('en-IN')+' b', r.frac!==undefined?'secret fraction '+Math.max(0,r.frac).toFixed(3):'', 'hi');
+  let sec='';
+  if(ok){ sec=`<div class="sec">Security check: privacy amplification removes <b>${(r.nKey-r.final).toLocaleString('en-IN')}</b> bits; Eve holds <b>${r.eveBits.toLocaleString('en-IN')}</b> certain bits + <b>${r.leak.toLocaleString('en-IN')}</b> EC-leaked bits → <span class="${r.secPass?'pass':'fail'}">${r.secPass?'PASS':'FAIL'}</span> (margin ${r.secMargin.toLocaleString('en-IN')} bits). Keys identical: <b>${r.identical?'yes':'no'}</b>.</div>`; }
+  else { sec=`<div class="sec">Protocol aborted: ${r.reason}. No key is produced, so Eve's information is worthless.</div>`; }
+  return `<div class="panel proto-card ${isBB?'bb':'sg'}"><div class="card-head"><div><h3>${name}</h3><div class="sub">${sub}</div></div>
+    <span class="pill ${ok?'ok':'abort'}">${ok?'KEY ESTABLISHED':'ABORTED'}</span></div><div class="tiles">${tiles}</div>${sec}</div>`;
+}
+function renderFunnel(run){
+  const p=run.p, B=run.bb, G=run.sg;
+  const rows=[['Pulses sent',p.N,p.N],['Detections',run.clicks,run.clicks],['Sifted (signal)',B.sifted,G.sifted],
+    ['After PE sample',B.nKey||0,G.nKey||0],['Final secret key',B.final,G.final]];
+  const mx=Math.log10(p.N+1);
+  const w=v=> v<=0?0: Math.max(2,Math.log10(v+1)/mx*100);
+  let h='<div class="h">Stage</div><div class="h">BB84</div><div class="h">SARG04</div>';
+  for(const [l,a,b] of rows){
+    h+=`<div>${l}</div>`;
+    h+=`<div class="bar-wrap"><div class="bar bb" style="width:${w(a)}%"></div><div class="bar-label">${a.toLocaleString('en-IN')}</div></div>`;
+    h+=`<div class="bar-wrap"><div class="bar sg" style="width:${w(b)}%"></div><div class="bar-label">${b.toLocaleString('en-IN')}</div></div>`;
+  }
+  $('funnel').innerHTML=h;
+}
+function textBits(s){ const by=new TextEncoder().encode(s); const b=new Uint8Array(by.length*8);
+  for(let i=0;i<by.length;i++) for(let j=0;j<8;j++) b[i*8+j]=(by[i]>>(7-j))&1; return b; }
+function bitsHex(b){ let h=''; for(let i=0;i<b.length;i+=8){let v=0;for(let j=0;j<8;j++)v=(v<<1)|b[i+j];h+=v.toString(16).padStart(2,'0');} return h; }
+function bitsText(b){ const by=new Uint8Array(b.length/8); for(let i=0;i<by.length;i++){let v=0;for(let j=0;j<8;j++)v=(v<<1)|b[i*8+j];by[i]=v;}
+  return new TextDecoder('utf-8',{fatal:false}).decode(by); }
+function esc(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderOTP(run){
+  const msg=$('msg').value||' ', m=textBits(msg);
+  let h='';
+  for(const r of [run.bb,run.sg]){
+    const name=r.proto==='bb84'?'BB84':'SARG04';
+    h+=`<div class="otp-proto"><h4>${name} key</h4>`;
+    if(r.status!=='ok'){ h+=`<div class="hint">No key: protocol aborted (${esc(r.reason)}).</div></div>`; continue; }
+    if(r.final<m.length){ h+=`<div class="hint">Key has ${r.final} bits; the message needs ${m.length}. A one-time pad must be at least as long as the message.</div></div>`; continue; }
+    const c=new Uint8Array(m.length), d=new Uint8Array(m.length);
+    for(let i=0;i<m.length;i++){c[i]=m[i]^r.keyA[i]; d[i]=c[i]^r.keyB[i];}
+    h+=`<div class="otp"><span class="k">Key (first bits)</span><span class="x">${Array.from(r.keyA.slice(0,48)).join('')}…</span>
+      <span class="k">Ciphertext</span><span class="x">${bitsHex(c)}</span>
+      <span class="k">Bob decrypts</span><span class="x">${esc(bitsText(d))}</span></div></div>`;
+  }
+  $('otp').innerHTML=h;
+}
+function renderKR(p){
+  if(!krCache) krCache=computeKR();
+  const {d,curves,max}=krCache, svg=$('krChart');
+  const W=680,H=290,pl=58,pr=14,pt=12,pb=34, pw=W-pl-pr, ph=H-pt-pb;
+  const yMin=-8, yMax=-2; const X=L=>pl+L/160*pw, Y=v=>pt+ph-(Math.log10(v)-yMin)/(yMax-yMin)*ph;
+  let g='';
+  for(let e=yMin;e<=yMax;e++){ const y=Y(Math.pow(10,e)); g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--grid-line)"/><text x="${pl-8}" y="${y+3}" font-size="10" text-anchor="end">1e${e}</text>`; }
+  for(let L=0;L<=160;L+=20){ const x=X(L); g+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${pt+ph}" stroke="var(--grid-line)"/><text x="${x}" y="${H-16}" font-size="10" text-anchor="middle">${L}</text>`; }
+  g+=`<text x="${pl+pw/2}" y="${H-2}" font-size="10.5" text-anchor="middle">fibre distance (km)</text>`;
+  g+=`<text x="12" y="${pt+ph/2}" font-size="10.5" text-anchor="middle" transform="rotate(-90 12 ${pt+ph/2})">bits / pulse</text>`;
+  function path(arr){ let s='',on=false; arr.forEach((v,i)=>{ if(v>Math.pow(10,yMin)){ s+=(on?'L':'M')+X(d[i]).toFixed(1)+' '+Y(Math.min(v,Math.pow(10,yMax))).toFixed(1)+' '; on=true;} else on=false; }); return s; }
+  g+=`<path d="${path(curves.bbN)}" fill="none" stroke="var(--bb)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  g+=`<path d="${path(curves.sgN)}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  g+=`<path d="${path(curves.bbD)}" fill="none" stroke="var(--bb)" stroke-width="2.5"/>`;
+  g+=`<path d="${path(curves.sgD)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
+  g+=`<line x1="${pl}" x2="${pl}" y1="${pt}" y2="${pt+ph}" stroke="var(--border)"/><line x1="${pl}" x2="${W-pr}" y1="${pt+ph}" y2="${pt+ph}" stroke="var(--border)"/>`;
+  if(p.preset==='fiber'){ const x=X(Math.min(160,p.L)); g+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${pt+ph}" stroke="var(--text-muted)" stroke-dasharray="2 3"/><text x="${x+4}" y="${pt+11}" font-size="10" style="fill:var(--text-muted)">your run: ${p.L} km</text>`; }
+  svg.innerHTML=g;
+  $('validate').innerHTML=
+    `<span class="vchip">BB84+decoy max <b>${max.bbD.toFixed(1)} km</b> · paper 141.8</span>`+
+    `<span class="vchip">SARG04+decoy max <b>${max.sgD.toFixed(1)} km</b> · paper 97.2</span>`+
+    `<span class="vchip">BB84 GLLP max <b>${max.bbN.toFixed(1)} km</b></span>`+
+    `<span class="vchip">SARG04 no-decoy max <b>${max.sgN.toFixed(1)} km</b> · conservative bound</span>`;
+}
+function renderPhotons(p){
+  const svg=$('photonChart'), W=320,H=170,pl=34,pb=26,pt=10,pw=W-pl-10,ph=H-pt-pb;
+  const vals=[0,1,2,3].map(n=>pois(p.mu,n)); vals.push(Math.max(0,1-vals.reduce((a,b)=>a+b,0)));
+  const labels=['0','1','2','3','4+'], bw=pw/5*0.62;
+  let g=''; for(let t=0;t<=4;t++){ const y=pt+ph-t/4*ph; g+=`<line x1="${pl}" x2="${W-10}" y1="${y}" y2="${y}" stroke="var(--grid-line)"/><text x="${pl-6}" y="${y+3}" font-size="9.5" text-anchor="end">${t*25}%</text>`; }
+  vals.forEach((v,i)=>{ const x=pl+pw/5*i+(pw/5-bw)/2, h=v*ph, col=i>=2?'var(--danger)':'var(--accent)';
+    g+=`<rect x="${x}" y="${pt+ph-h}" width="${bw}" height="${Math.max(0,h)}" rx="2" fill="${col}" opacity="${i>=2?0.75:0.85}"/>`;
+    g+=`<text x="${x+bw/2}" y="${pt+ph-h-4}" font-size="9.5" text-anchor="middle">${(v*100).toFixed(1)}</text>`;
+    g+=`<text x="${x+bw/2}" y="${H-8}" font-size="10" text-anchor="middle">n=${labels[i]}</text>`; });
+  svg.innerHTML=g;
+}
+function renderDecoy(run){
+  const svg=$('decoyChart'), W=320,H=170,pl=14,pb=40,pt=14,pw=W-pl-14,ph=H-pt-pb;
+  if(!run.p.decoy){ svg.innerHTML=`<text x="${W/2}" y="${H/2-6}" font-size="11" text-anchor="middle">Decoy states are off.</text><text x="${W/2}" y="${H/2+12}" font-size="10" text-anchor="middle">Key length uses GLLP / tagging bounds instead.</text>`; return; }
+  const items=[['BB84',run.bb,'var(--bb)'],['SARG04',run.sg,'var(--accent)']];
+  const mx=Math.max(...items.map(i=>Math.max(i[1].trueY1,i[1].decoy?i[1].decoy.Y1L:0)))*1.15||1;
+  let g=''; const gw=pw/2, bw=gw*0.3;
+  items.forEach(([nm,r,col],k)=>{ const x0=pl+gw*k+gw*0.17;
+    const tv=r.trueY1, ev=r.decoy?r.decoy.Y1L:0;
+    const h1=tv/mx*ph, h2v=ev/mx*ph;
+    g+=`<rect x="${x0}" y="${pt+ph-h1}" width="${bw}" height="${h1}" rx="2" fill="${col}" opacity="0.35"/>`;
+    g+=`<rect x="${x0+bw+6}" y="${pt+ph-h2v}" width="${bw}" height="${h2v}" rx="2" fill="${col}"/>`;
+    g+=`<text x="${x0+bw/2}" y="${pt+ph-h1-4}" font-size="9" text-anchor="middle">${tv.toExponential(1)}</text>`;
+    g+=`<text x="${x0+bw*1.5+6}" y="${pt+ph-h2v-4}" font-size="9" text-anchor="middle">${ev.toExponential(1)}</text>`;
+    g+=`<text x="${x0+bw+3}" y="${H-22}" font-size="10.5" text-anchor="middle" style="fill:var(--text-muted)">${nm}</text>`;
+    g+=`<text x="${x0+bw/2}" y="${H-8}" font-size="9" text-anchor="middle">true</text><text x="${x0+bw*1.5+6}" y="${H-8}" font-size="9" text-anchor="middle">bound</text>`; });
+  g+=`<line x1="${pl}" x2="${W-14}" y1="${pt+ph}" y2="${pt+ph}" stroke="var(--border)"/>`;
+  svg.innerHTML=g;
+}
+function renderTrace(run){
+  const T=['S','D','V'];
+  $('traceBody').innerHTML=run.trace.map(t=>{
+    const chip=(keep,err,bit)=> keep? `<span class="chip ${err?'e':'k'}">${err?'error':'kept'} ${bit}</span>` : '<span class="chip d">dropped</span>';
+    return `<tr><td>${t.i}</td><td>${T[t.cls]}</td><td>${t.n}</td><td>${t.ab?'X':'Z'}${t.av}</td><td>${esc(t.eveTxt)}</td><td>${t.bb?'X':'Z'}</td>
+      <td>${t.click?(t.det?'photon':'dark'):'—'}</td><td>${t.out===null?'—':t.out}</td><td>${chip(t.bbKeep,t.bbErr,t.bbBit)}</td><td>${chip(t.sgKeep,t.sgErr,t.sgBit)}</td></tr>`;
+  }).join('');
+}
+
+/* ---------------- run loop ---------------- */
+let timer=null, lastRun=null;
+function schedule(){ syncLabels(); clearTimeout(timer);
+  const ctl=$('controls'); ctl.classList.add('busy'); $('statusText').textContent='computing…';
+  timer=setTimeout(()=>requestAnimationFrame(()=>setTimeout(run,0)),140); }
+function run(){
+  const p=params();
+  if(p.decoy && p.nu>=p.mu){ p.nu=Math.max(0.01,p.mu*0.5); }
+  const t0=performance.now();
+  const sim=simulate(p);
+  const bb=pipeline('bb84',sim.S.bb84,p), sg=pipeline('sarg04',sim.S.sarg04,p);
+  lastRun={p,bb,sg,clicks:sim.clicks,trace:sim.trace};
+  $('cards').innerHTML=card(bb,p)+card(sg,p);
+  renderFunnel(lastRun); renderOTP(lastRun); renderKR(p); renderPhotons(p); renderDecoy(lastRun); renderTrace(lastRun);
+  $('controls').classList.remove('busy');
+  $('statusText').textContent=`${fmtN(p.N)} pulses · seed ${p.seed} · ${Math.round(performance.now()-t0)} ms`;
+}
+syncLabels(); run();
+})();
+</script>

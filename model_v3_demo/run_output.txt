@@ -1,0 +1,41 @@
+==============================================================================
+QKD model v3 -- validation against published results
+==============================================================================
+Check                                                       Literature  This model
+BB84 single-photon QBER threshold (one-way)                      11.0%      11.00%   [Shor-Preskill 2000]
+SARG04 single-photon threshold (one-way)                         9.68%       9.69%   [Tamaki-Lo 2006 / Fung-Tamaki-Lo 2006]
+SARG04 two-photon threshold (one-way)                            2.71%       2.71%   [Tamaki-Lo 2006]
+BB84 decoy max distance, GYS                                  141.8 km    142.2 km   [Fung-Tamaki-Lo 2006]
+SARG04 decoy max distance, GYS                                 97.2 km     97.3 km   [Fung-Tamaki-Lo 2006]
+BB84 gain Q_mu, desk, mu=0.5 (MC vs theory)                     0.0957      0.0959   [Fung-Tamaki-Lo Eqs. 20/42]
+BB84 QBER E_mu, desk (MC vs theory)                              1.00%       1.00%   [Fung-Tamaki-Lo Eqs. 21/43]
+SARG04 gain Q_mu, desk, mu=0.5 (MC vs theory)                   0.0488      0.0491   [Fung-Tamaki-Lo Eqs. 20/42]
+SARG04 QBER E_mu, desk (MC vs theory)                            1.96%       1.95%   [Fung-Tamaki-Lo Eqs. 21/43]
+BB84 intercept-resend QBER (ideal channel)                       25.0%      24.92%   [textbook / SARG04 analysis]
+SARG04 intercept-resend QBER (ideal channel)                     33.3%      33.16%   [textbook / SARG04 analysis]
+
+Desk rig (520 nm, 1 m free space, Si-SPAD), 400k pulses, decoy states ON
+BB84   none        sifted  30431  QBER  1.03%  Eve-certain   0.0%  Y1_L 0.1696 (true 0.2105)  secret frac 0.439  final key   9248 bits  sec-check PASS  [ok]
+BB84   intercept   sifted  30489  QBER 25.34%  Eve-certain  49.6%  Y1_L 0.1646 (true 0.2104)  secret frac 0.013  final key      0 bits  sec-check n/a   [abort: no secret key can be extracted]
+BB84   pns         sifted  30496  QBER  1.08%  Eve-certain  28.1%  Y1_L 0.1979 (true 0.2266)  secret frac 0.543  final key  11952 bits  sec-check PASS  [ok]
+SARG04 none        sifted  15559  QBER  2.01%  Eve-certain   0.0%  Y1_L 0.0836 (true 0.1084)  secret frac 0.326  final key   2025 bits  sec-check PASS  [ok]
+SARG04 intercept   sifted  23234  QBER 33.25%  Eve-certain  49.0%  Y1_L 0.1247 (true 0.1605)  secret frac 0.000  final key      0 bits  sec-check n/a   [abort: no secret key can be extracted]
+SARG04 pns         sifted  15552  QBER  2.12%  Eve-certain   9.4%  Y1_L 0.0849 (true 0.1148)  secret frac 0.366  final key   2500 bits  sec-check PASS  [ok]
+
+  OTP demo (SARG04 key): 'MPSTME QKD DEMO' -> cipher 45fdcb8efdc3befac49c50c82836be -> Bob decrypts 'MPSTME QKD DEMO'
+
+25 km fibre (GYS), 20M pulses, decoy states ON, each protocol at its optimal mu (BB84 0.47, SARG04 0.22)
+BB84   none        sifted  50825  QBER  3.26%  Eve-certain   0.0%  Y1_L 0.0056 (true 0.0067)  secret frac 0.348  final key   4047 bits  sec-check PASS  [ok]
+BB84   pns         sifted  50378  QBER  3.31%  Eve-certain  58.3%  Y1_L 0.0034 (true 0.0045)  secret frac 0.202  final key      0 bits  sec-check n/a   [abort: no secret key can be extracted]
+SARG04 none        sifted  12322  QBER  6.33%  Eve-certain   0.0%  Y1_L 0.0029 (true 0.0036)  secret frac 0.277  final key      0 bits  sec-check n/a   [abort: no secret key can be extracted]
+SARG04 pns         sifted  12296  QBER  6.25%  Eve-certain   9.5%  Y1_L 0.0024 (true 0.0030)  secret frac 0.211  final key      0 bits  sec-check n/a   [abort: no secret key can be extracted]
+  Same PNS attack WITHOUT decoy states (GLLP / tagging bounds, same mu):
+BB84   pns/noDEC   sifted  63814  QBER  3.40%  Eve-certain  58.0%  secret frac 0.000  final key      0 bits  sec-check n/a   [abort: no secret key can be extracted]
+SARG04 pns/noDEC   sifted  15454  QBER  6.09%  Eve-certain   9.7%  secret frac 0.000  final key      0 bits  sec-check n/a   [abort: no secret key can be extracted]
+
+Figures...
+  saved fig_keyrate_vs_distance.png, fig_pns_eve_knowledge.png, fig_photon_statistics.png, fig_decoy_detection.png
+
+Max distance (GYS): BB84-GLLP 40.2 km | SARG04 no-decoy 20.4 km | BB84-decoy 142.2 km | SARG04-decoy 97.3 km
+Max distance (GYS but e_d = 1%): BB84-GLLP 47.0 km | SARG04 no-decoy 41.0 km
+Saved results.json

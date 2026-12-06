@@ -10,6 +10,7 @@ Simulation and analysis code for a SARG04-only quantum key distribution study, b
 - `sim/verify.js`, `verify2.js`, `v1b` to `v1e`: checks of the simulation against the closed-form formulas.
 - `sim/ext.js`, `ext2.js`, `zsens.js`: runs up to 3 billion pulses and the sensitivity to the statistical allowance.
 - `results/`: the JSON output of each script.
+- `model_v3_demo/`: the earlier BB84 and SARG04 model, with a Python version (`qkd_model.py`) and a browser version (`live_sim.html`, open it directly in any browser).
 - `paper/`: the paper sections (`.docx`), the table CSVs, and `build/build_doc2.py` that builds the document from `results/`.
 
 ## Running
