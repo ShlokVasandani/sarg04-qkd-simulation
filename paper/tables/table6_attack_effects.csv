@@ -1,0 +1,11 @@
+Setup,Attack,QBER %,Eve knows % of sifted bits,True single-photon yield,Decoy lower bound on it,Runs with bound <= true
+"fibre 25 km, e_d 1%",no attack,2.00,0.0,0.0034,0.0027,20/20
+"fibre 25 km, e_d 1%",intercept-resend,33.72,49.3,0.0051,0.0041,20/20
+"fibre 25 km, e_d 1%",beam splitting,1.99,14.3,0.0034,0.0026,20/20
+"fibre 25 km, e_d 1%",PNS,1.97,26.8,0.0016,0.0009,20/20
+"fibre 25 km, e_d 1%","PNS, four-state discrimination",2.01,26.5,0.0023,0.0016,20/20
+"illustrative 520 nm, 1 m",no attack,1.96,0.0,0.1083,0.0992,20/20
+"illustrative 520 nm, 1 m",intercept-resend,33.80,49.4,0.1603,0.1487,20/20
+"illustrative 520 nm, 1 m",beam splitting,1.97,4.2,0.1083,0.0990,20/20
+"illustrative 520 nm, 1 m",PNS,1.97,9.2,0.1154,0.1056,20/20
+"illustrative 520 nm, 1 m","PNS, four-state discrimination",1.97,9.3,0.1190,0.1094,20/20

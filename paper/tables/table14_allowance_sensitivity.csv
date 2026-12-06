@@ -1,0 +1,7 @@
+Pulses N,z,Chance a bound fails (Gaussian),Runs with a key,Secret fraction %,Key bits per pulse,Relative to z = 3
+"100,000,000",3.00,about 1 in 740,3 of 3,34.1,1.92e-04,1.00
+"100,000,000",4.75,about 1 in 1 million,3 of 3,31.3,1.60e-04,0.83
+"100,000,000",6.36,about 1 in 10 billion,3 of 3,29.2,1.36e-04,0.71
+"1,000,000,000",3.00,about 1 in 740,1 of 1,40.1,2.63e-04,1.00
+"1,000,000,000",4.75,about 1 in 1 million,1 of 1,37.8,2.37e-04,0.90
+"1,000,000,000",6.36,about 1 in 10 billion,1 of 1,36.0,2.16e-04,0.82

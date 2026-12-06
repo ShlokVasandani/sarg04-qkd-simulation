@@ -1,0 +1,626 @@
+{
+ "T1": {
+  "thr1": 0.39999999999999997,
+  "thr2": 0.16666666449581652,
+  "sift": 0.25056023629920976,
+  "sift_err": 0,
+  "ir_qber": 0.33403014031779865,
+  "usd_pair": [
+   0.2928932188134524,
+   0.4999999999999999,
+   0.6464466094067262,
+   0.75
+  ],
+  "usd4": [
+   0,
+   0,
+   0.4999999999999999,
+   0.4999999999999999,
+   0.7499999999999999
+  ],
+  "ed_to_qber": [
+   [
+    0.01,
+    0.0196078431372549
+   ],
+   [
+    0.033,
+    0.06191369606003752
+   ],
+   [
+    0.05,
+    0.09090909090909091
+   ]
+  ],
+  "maxD_ed33_ideal2": 97.26498126983643,
+  "maxD_ed33_ideal1": 94.53763961791992,
+  "maxD_ed33_practical": 90.73519706726074,
+  "maxD_ed33_nodecoy": 20.430564880371094
+ },
+ "T2": [
+  {
+   "setup": "illustrative 520 nm, 1 m",
+   "attack": "none",
+   "runs": 10,
+   "established": 10,
+   "qber_mean": 0.01952774463192102,
+   "qber_sd": 0.0004644907173635606,
+   "eve_mean": 0,
+   "eve_sd": 0,
+   "sifted": 48843.9,
+   "final_mean": 13142.7,
+   "final_sd": 839.4322221332438,
+   "secpass": 10,
+   "reason": ""
+  },
+  {
+   "setup": "illustrative 520 nm, 1 m",
+   "attack": "intercept",
+   "runs": 10,
+   "established": 0,
+   "qber_mean": 0.33784298055163225,
+   "qber_sd": 0.0015028112060954234,
+   "eve_mean": 0.49320230343791727,
+   "eve_sd": 0.0025635338648386623,
+   "sifted": 72285.3,
+   "final_mean": 0,
+   "final_sd": 0,
+   "secpass": 0,
+   "reason": "no provable secret fraction; reconciliation leakage exceeds the secret budget"
+  },
+  {
+   "setup": "illustrative 520 nm, 1 m",
+   "attack": "beamsplit",
+   "runs": 10,
+   "established": 10,
+   "qber_mean": 0.01950651047326354,
+   "qber_sd": 0.0006008116241589344,
+   "eve_mean": 0.04178220455444337,
+   "eve_sd": 0.0010178335961303798,
+   "sifted": 48756.9,
+   "final_mean": 13650.2,
+   "final_sd": 870.8066247897852,
+   "secpass": 10,
+   "reason": ""
+  },
+  {
+   "setup": "illustrative 520 nm, 1 m",
+   "attack": "pns",
+   "runs": 10,
+   "established": 10,
+   "qber_mean": 0.01962639886589256,
+   "qber_sd": 0.00048167382309430583,
+   "eve_mean": 0.09328154207467085,
+   "eve_sd": 0.0011116703394792144,
+   "sifted": 48709,
+   "final_mean": 14945.6,
+   "final_sd": 872.9928343857633,
+   "secpass": 10,
+   "reason": ""
+  },
+  {
+   "setup": "illustrative 520 nm, 1 m",
+   "attack": "pns_usd4",
+   "runs": 10,
+   "established": 10,
+   "qber_mean": 0.020284936588030315,
+   "qber_sd": 0.0005148251896933131,
+   "eve_mean": 0.0925375641032615,
+   "eve_sd": 0.0021784419782982503,
+   "sifted": 48842,
+   "final_mean": 15971.8,
+   "final_sd": 971.8852012683619,
+   "secpass": 10,
+   "reason": ""
+  },
+  {
+   "setup": "fibre 25 km GYS",
+   "attack": "none",
+   "runs": 10,
+   "established": 0,
+   "qber_mean": 0.06189779078032591,
+   "qber_sd": 0.0023475769177853855,
+   "eve_mean": 0,
+   "eve_sd": 0,
+   "sifted": 13536.6,
+   "final_mean": 0,
+   "final_sd": 0,
+   "secpass": 0,
+   "reason": "reconciliation leakage exceeds the secret budget"
+  },
+  {
+   "setup": "fibre 25 km GYS",
+   "attack": "intercept",
+   "runs": 10,
+   "established": 0,
+   "qber_mean": 0.34672127365253635,
+   "qber_sd": 0.0034114871648843956,
+   "eve_mean": 0.479675741883157,
+   "eve_sd": 0.0031701484653100867,
+   "sifted": 19525.1,
+   "final_mean": 0,
+   "final_sd": 0,
+   "secpass": 0,
+   "reason": "no provable secret fraction"
+  },
+  {
+   "setup": "fibre 25 km GYS",
+   "attack": "beamsplit",
+   "runs": 10,
+   "established": 0,
+   "qber_mean": 0.06425829898950207,
+   "qber_sd": 0.0020342402304261696,
+   "eve_mean": 0.14529959496109757,
+   "eve_sd": 0.004397496304386515,
+   "sifted": 13617.9,
+   "final_mean": 0,
+   "final_sd": 0,
+   "secpass": 0,
+   "reason": "reconciliation leakage exceeds the secret budget"
+  },
+  {
+   "setup": "fibre 25 km GYS",
+   "attack": "pns",
+   "runs": 10,
+   "established": 0,
+   "qber_mean": 0.06246609741888093,
+   "qber_sd": 0.0020733995458675925,
+   "eve_mean": 0.2727447589861761,
+   "eve_sd": 0.003695216255524599,
+   "sifted": 13529.5,
+   "final_mean": 0,
+   "final_sd": 0,
+   "secpass": 0,
+   "reason": "reconciliation leakage exceeds the secret budget"
+  },
+  {
+   "setup": "fibre 25 km GYS",
+   "attack": "pns_usd4",
+   "runs": 10,
+   "established": 0,
+   "qber_mean": 0.06306435861531541,
+   "qber_sd": 0.002220755892000968,
+   "eve_mean": 0.27044531560525076,
+   "eve_sd": 0.003809687450071856,
+   "sifted": 13590.2,
+   "final_mean": 0,
+   "final_sd": 0,
+   "secpass": 0,
+   "reason": "reconciliation leakage exceeds the secret budget"
+  }
+ ],
+ "T3": [
+  {
+   "variant": "Baseline (GYS fibre, e_d 3.3%)",
+   "maxkm_ideal2": 97.26498126983643,
+   "rate25_ideal2": 0.00007278672317288462,
+   "mu25_ideal2": 0.2253062207118145,
+   "rate50_ideal2": 0.000019991402436193167,
+   "mu50_ideal2": 0.2253062207118145,
+   "maxkm_practical": 90.73519706726074,
+   "rate25_practical": 0.00005622714258047759,
+   "mu25_practical": 0.3,
+   "rate50_practical": 0.000014877573997681634,
+   "mu50_practical": 0.3,
+   "maxkm_nodecoy": 20.430564880371094,
+   "rate25_nodecoy": 0,
+   "mu25_nodecoy": 0,
+   "rate50_nodecoy": 0,
+   "mu50_nodecoy": 0
+  },
+  {
+   "variant": "Better alignment: e_d 3.3% to 1%",
+   "maxkm_ideal2": 138.19177150726318,
+   "rate25_ideal2": 0.0007763846624796179,
+   "mu25_ideal2": 0.8000000000000003,
+   "rate50_ideal2": 0.0002288172149269988,
+   "mu50_ideal2": 0.8000000000000003,
+   "maxkm_practical": 137.33081817626953,
+   "rate25_practical": 0.0007404134946165326,
+   "mu25_practical": 0.74,
+   "rate50_practical": 0.0002179060900472971,
+   "mu50_practical": 0.74,
+   "maxkm_nodecoy": 40.92113971710205,
+   "rate25_nodecoy": 0.000012695531452382447,
+   "mu25_nodecoy": 0.01484111393902059,
+   "rate50_nodecoy": 0,
+   "mu50_nodecoy": 0
+  },
+  {
+   "variant": "Detector efficiency 4.5% to 10%",
+   "maxkm_ideal2": 113.77873420715332,
+   "rate25_ideal2": 0.00016576176716333888,
+   "mu25_ideal2": 0.2253062207118145,
+   "rate50_ideal2": 0.00004740130746189294,
+   "mu50_ideal2": 0.2253062207118145,
+   "maxkm_practical": 107.2488784790039,
+   "rate25_practical": 0.00013192610893556585,
+   "mu25_practical": 0.3,
+   "rate50_practical": 0.00003627944650055946,
+   "mu50_practical": 0.3,
+   "maxkm_nodecoy": 36.94424629211426,
+   "rate25_nodecoy": 0.000006583224386725747,
+   "mu25_nodecoy": 0.012861524913286293,
+   "rate50_nodecoy": 0,
+   "mu50_nodecoy": 0
+  },
+  {
+   "variant": "Detector efficiency 4.5% to 20%",
+   "maxkm_ideal2": 128.11346054077148,
+   "rate25_ideal2": 0.00033796888463105516,
+   "mu25_ideal2": 0.2253062207118145,
+   "rate50_ideal2": 0.0000975278337764496,
+   "mu50_ideal2": 0.2253062207118145,
+   "maxkm_practical": 121.58360481262207,
+   "rate25_practical": 0.00027607421881335075,
+   "mu25_practical": 0.3,
+   "rate50_practical": 0.00007616177181856353,
+   "mu50_practical": 0.3,
+   "maxkm_nodecoy": 51.27897262573242,
+   "rate25_nodecoy": 0.00003578733498900614,
+   "mu25_nodecoy": 0.026312532110922278,
+   "rate50_nodecoy": 3.953012286194903e-7,
+   "mu50_nodecoy": 0.0072543134907339475
+  },
+  {
+   "variant": "Dark counts 1.7e-6 to 1e-7",
+   "maxkm_ideal2": 155.853009223938,
+   "rate25_ideal2": 0.00007500114132914868,
+   "mu25_ideal2": 0.2253062207118145,
+   "rate50_ideal2": 0.000022206024109241605,
+   "mu50_ideal2": 0.2253062207118145,
+   "maxkm_practical": 149.1575002670288,
+   "rate25_practical": 0.00005849504564912347,
+   "mu25_practical": 0.3,
+   "rate50_practical": 0.00001714904434265251,
+   "mu50_practical": 0.3,
+   "maxkm_nodecoy": 49.40164089202881,
+   "rate25_nodecoy": 0.0000017792536348985158,
+   "mu25_nodecoy": 0.005448139854853322,
+   "rate50_nodecoy": 0,
+   "mu50_nodecoy": 0
+  },
+  {
+   "variant": "Reconciliation f 1.22 to 1.05",
+   "maxkm_ideal2": 110.72924137115479,
+   "rate25_ideal2": 0.00012543642680554515,
+   "mu25_ideal2": 0.3,
+   "rate50_ideal2": 0.00003582814586882063,
+   "mu50_ideal2": 0.3,
+   "maxkm_practical": 109.00046825408936,
+   "rate25_practical": 0.00011756641249748359,
+   "mu25_practical": 0.3,
+   "rate50_practical": 0.00003342272145514243,
+   "mu50_practical": 0.3,
+   "maxkm_nodecoy": 27.019429206848145,
+   "rate25_nodecoy": 5.551245898435679e-7,
+   "mu25_nodecoy": 0.0072543134907339475,
+   "rate50_nodecoy": 0,
+   "mu50_nodecoy": 0
+  },
+  {
+   "variant": "Lower-loss fibre 0.21 to 0.17 dB/km",
+   "maxkm_ideal2": 120.15087604522705,
+   "rate25_ideal2": 0.00009237971456631949,
+   "mu25_ideal2": 0.2253062207118145,
+   "rate50_ideal2": 0.000033093627787371746,
+   "mu50_ideal2": 0.2253062207118145,
+   "maxkm_practical": 112.08465099334717,
+   "rate25_practical": 0.00007198699391961383,
+   "mu25_practical": 0.3,
+   "rate50_practical": 0.000025090060156310074,
+   "mu50_practical": 0.3,
+   "maxkm_nodecoy": 25.237727165222168,
+   "rate25_nodecoy": 5.779833309110463e-8,
+   "mu25_nodecoy": 0.0072543134907339475,
+   "rate50_nodecoy": 0,
+   "mu50_nodecoy": 0
+  },
+  {
+   "variant": "Decoy intensities 0.25/0.05 to 0.40/0.10",
+   "maxkm_ideal2": 97.26498126983643,
+   "rate25_ideal2": 0.00007278672317288462,
+   "mu25_ideal2": 0.2253062207118145,
+   "rate50_ideal2": 0.000019991402436193167,
+   "mu50_ideal2": 0.2253062207118145,
+   "maxkm_practical": 0,
+   "rate25_practical": 0,
+   "mu25_practical": 0,
+   "rate50_practical": 0,
+   "mu50_practical": 0,
+   "maxkm_nodecoy": 20.430564880371094,
+   "rate25_nodecoy": 0,
+   "mu25_nodecoy": 0,
+   "rate50_nodecoy": 0,
+   "mu50_nodecoy": 0
+  },
+  {
+   "variant": "Decoy intensities 0.25/0.05 to 0.15/0.02",
+   "maxkm_ideal2": 97.26498126983643,
+   "rate25_ideal2": 0.00007278672317288462,
+   "mu25_ideal2": 0.2253062207118145,
+   "rate50_ideal2": 0.000019991402436193167,
+   "mu50_ideal2": 0.2253062207118145,
+   "maxkm_practical": 96.6322660446167,
+   "rate25_practical": 0.00007093721341547727,
+   "mu25_practical": 0.21522155897580614,
+   "rate50_practical": 0.000019391401754610893,
+   "mu50_practical": 0.21522155897580614,
+   "maxkm_nodecoy": 20.430564880371094,
+   "rate25_nodecoy": 0,
+   "mu25_nodecoy": 0,
+   "rate50_nodecoy": 0,
+   "mu50_nodecoy": 0
+  },
+  {
+   "variant": "Combined: e_d 1%, eta 10%, dark 1e-7, f 1.05",
+   "maxkm_ideal2": 217.68600940704346,
+   "rate25_ideal2": 0.001882706297291713,
+   "mu25_ideal2": 0.8600000000000003,
+   "rate50_ideal2": 0.0005609431710517701,
+   "mu50_ideal2": 0.8600000000000003,
+   "maxkm_practical": 216.80188179016113,
+   "rate25_practical": 0.0017921501084789812,
+   "mu25_practical": 0.86,
+   "rate50_practical": 0.0005328983030668927,
+   "mu50_practical": 0.86,
+   "maxkm_nodecoy": 95.03867626190186,
+   "rate25_nodecoy": 0.00009011527455687871,
+   "mu25_nodecoy": 0.035035693237131973,
+   "rate50_nodecoy": 0.000007711609923516614,
+   "mu50_nodecoy": 0.00965927190267794
+  }
+ ],
+ "T4": [
+  {
+   "ed": 0.005,
+   "ideal2": 143.56820583343506,
+   "ideal1": 139.4026279449463,
+   "practical": 142.75782108306885,
+   "nodecoy": 55.11746406555176
+  },
+  {
+   "ed": 0.01,
+   "ideal2": 138.19177150726318,
+   "ideal1": 134.28311347961426,
+   "practical": 137.33081817626953,
+   "nodecoy": 40.92113971710205
+  },
+  {
+   "ed": 0.02,
+   "ideal2": 125.05438327789307,
+   "ideal1": 121.6552734375,
+   "practical": 123.92792701721191,
+   "nodecoy": 34.37955379486084
+  },
+  {
+   "ed": 0.033,
+   "ideal2": 97.26498126983643,
+   "ideal1": 94.53763961791992,
+   "practical": 90.73519706726074,
+   "nodecoy": 20.430564880371094
+  },
+  {
+   "ed": 0.05,
+   "ideal2": 0,
+   "ideal1": 0,
+   "practical": 0,
+   "nodecoy": 0
+  },
+  {
+   "ed": 0.07,
+   "ideal2": 0,
+   "ideal1": 0,
+   "practical": 0,
+   "nodecoy": 0
+  }
+ ],
+ "T5": [
+  {
+   "L": 0,
+   "ideal2": 0.0002526219580823864,
+   "ideal1": 0.00021796708053264447,
+   "practical": 0.0002040392256458072,
+   "nodecoy": 0.000018926876935249597
+  },
+  {
+   "L": 10,
+   "ideal2": 0.0001537614447222267,
+   "ideal1": 0.00013251646037949608,
+   "practical": 0.00012206138317564521,
+   "nodecoy": 0.000005270622522470085
+  },
+  {
+   "L": 25,
+   "ideal2": 0.00007278672317288462,
+   "ideal1": 0.00006256403869065336,
+   "practical": 0.00005622714258047759,
+   "nodecoy": 0
+  },
+  {
+   "L": 50,
+   "ideal2": 0.000019991402436193167,
+   "ideal1": 0.000016975482139813336,
+   "practical": 0.000014877573997681634,
+   "nodecoy": 0
+  },
+  {
+   "L": 75,
+   "ideal2": 0.000004327803861067861,
+   "ideal1": 0.000003457881758392929,
+   "practical": 0.000002712083538214517,
+   "nodecoy": 0
+  },
+  {
+   "L": 90,
+   "ideal2": 9.212707623812864e-7,
+   "ideal1": 5.271956114355021e-7,
+   "practical": 8.455705826525332e-8,
+   "nodecoy": 0
+  },
+  {
+   "L": 100,
+   "ideal2": 0,
+   "ideal1": 0,
+   "practical": 0,
+   "nodecoy": 0
+  }
+ ],
+ "T6": [
+  {
+   "variant": "Decoys on, mu 0.76 (baseline)",
+   "established": 0,
+   "runs": 5,
+   "qber": 0.0625320776696944,
+   "sifted": 13527,
+   "frac": 0.12615397198008643,
+   "final_mean": 0,
+   "final_sd": 0,
+   "final_per_pulse": 0
+  },
+  {
+   "variant": "Decoys off, mu 0.76",
+   "established": 0,
+   "runs": 5,
+   "qber": 0.06292904044950336,
+   "sifted": 27011.8,
+   "frac": 0,
+   "final_mean": 0,
+   "final_sd": 0,
+   "final_per_pulse": 0
+  },
+  {
+   "variant": "Decoys on, mu 0.30",
+   "established": 0,
+   "runs": 5,
+   "qber": 0.060156497938788724,
+   "sifted": 5391,
+   "frac": 0.18325623683595182,
+   "final_mean": 0,
+   "final_sd": 0,
+   "final_per_pulse": 0
+  },
+  {
+   "variant": "Decoys on, mu 0.50",
+   "established": 0,
+   "runs": 5,
+   "qber": 0.0653139662329115,
+   "sifted": 8919.8,
+   "frac": 0.17579834160084856,
+   "final_mean": 0,
+   "final_sd": 0,
+   "final_per_pulse": 0
+  },
+  {
+   "variant": "Decoys on, mu 1.00",
+   "established": 0,
+   "runs": 5,
+   "qber": 0.062109135122770234,
+   "sifted": 17793.2,
+   "frac": 0.10586702213790548,
+   "final_mean": 0,
+   "final_sd": 0,
+   "final_per_pulse": 0
+  },
+  {
+   "variant": "Decoys on, e_d 1%",
+   "established": 5,
+   "runs": 5,
+   "qber": 0.019524400001872392,
+   "sifted": 12936.2,
+   "frac": 0.24503420706707596,
+   "final_mean": 763,
+   "final_sd": 341.4579037011737,
+   "final_per_pulse": 0.0000763
+  },
+  {
+   "variant": "Decoys on, eta 10%",
+   "established": 0,
+   "runs": 5,
+   "qber": 0.062187685876014545,
+   "sifted": 29877,
+   "frac": 0.16294519721420214,
+   "final_mean": 0,
+   "final_sd": 0,
+   "final_per_pulse": 0
+  },
+  {
+   "variant": "Decoys on, dark 1e-7",
+   "established": 0,
+   "runs": 5,
+   "qber": 0.062357338914267105,
+   "sifted": 13523.2,
+   "frac": 0.12552479951730117,
+   "final_mean": 0,
+   "final_sd": 0,
+   "final_per_pulse": 0
+  },
+  {
+   "variant": "Decoys on, nu 0.40/0.10",
+   "established": 0,
+   "runs": 5,
+   "qber": 0.06366898038116378,
+   "sifted": 13581.2,
+   "frac": 0.12850240703404694,
+   "final_mean": 0,
+   "final_sd": 0,
+   "final_per_pulse": 0
+  },
+  {
+   "variant": "Decoys on, nu 0.15/0.02",
+   "established": 0,
+   "runs": 5,
+   "qber": 0.06374509731912666,
+   "sifted": 13421.4,
+   "frac": 0.1456477196883374,
+   "final_mean": 0,
+   "final_sd": 0,
+   "final_per_pulse": 0
+  },
+  {
+   "variant": "Combined: decoys, e_d 1%, eta 10%, dark 1e-7",
+   "established": 5,
+   "runs": 5,
+   "qber": 0.019585150446832216,
+   "sifted": 28578,
+   "frac": 0.28713587501001037,
+   "final_mean": 2935.2,
+   "final_sd": 672.198408209957,
+   "final_per_pulse": 0.00029351999999999997
+  }
+ ],
+ "T7": [
+  {
+   "N": 1000000,
+   "established": 0,
+   "runs": 5,
+   "frac": 0,
+   "final_mean": 0,
+   "final_per_pulse": 0
+  },
+  {
+   "N": 3000000,
+   "established": 0,
+   "runs": 5,
+   "frac": 0.061801574390782835,
+   "final_mean": 0,
+   "final_per_pulse": 0
+  },
+  {
+   "N": 10000000,
+   "established": 0,
+   "runs": 5,
+   "frac": 0.1367036075616452,
+   "final_mean": 0,
+   "final_per_pulse": 0
+  },
+  {
+   "N": 30000000,
+   "established": 0,
+   "runs": 5,
+   "frac": 0.1781878419576156,
+   "final_mean": 0,
+   "final_per_pulse": 0
+  }
+ ]
+}

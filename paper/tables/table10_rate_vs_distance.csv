@@ -1,0 +1,7 @@
+Length km,No decoy,Practical decoy,"Ideal decoy, one- and two-photon","Ideal decoy, one-photon only"
+0,1.89e-05,2.04e-04,2.53e-04,2.18e-04
+10,5.27e-06,1.22e-04,1.54e-04,1.33e-04
+25,beyond range,5.62e-05,7.28e-05,6.26e-05
+50,beyond range,1.49e-05,2.00e-05,1.70e-05
+75,beyond range,2.71e-06,4.33e-06,3.46e-06
+90,beyond range,8.46e-08,9.21e-07,5.27e-07

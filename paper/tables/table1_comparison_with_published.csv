@@ -1,0 +1,11 @@
+#,Quantity,Published,Source,This model,Difference (model minus published)
+1,"Maximum secure distance, SARG04 with decoy states, GYS parameters",97.2 km,"Fung, Tamaki, Lo 2006 (Table I and Fig. 7)",97.26 km,+0.06 km
+2,Distance at which the single-photon error rate reaches 1/3 (upper bound on the secure distance),207.68 km,"Fung, Tamaki, Lo 2006 (text on Fig. 7)",207.68 km,0.00 km
+3,Distance at which the two-photon error rate reaches 0.2265,201.43 km,"Fung, Tamaki, Lo 2006",201.43 km,0.00 km
+4,One-photon bit-error threshold for SARG04,9.68%,"Tamaki, Lo 2006",9.69%,+0.01 points
+5,Two-photon bit-error threshold for SARG04,2.71%,"Tamaki, Lo 2006",2.71%,0.00 points
+6,One-photon threshold as depolarizing rate p (e_bit = 4p/(3+4p)),8.04%,"Tamaki, Lo 2006",8.05%,+0.01 points
+7,Two-photon threshold as depolarizing rate p,2.08%,"Tamaki, Lo 2006",2.09%,+0.01 points
+8,Sifting fraction of SARG04,0.2500 (1/4),Scarani et al. 2004,0.2506 (simulation),+0.0006
+9,"Attenuation above which Eve can attack every pulse by unambiguous discrimination, mean photon number 0.2",25.6 dB,Scarani et al. 2004,25.64 dB,+0.04 dB
+10,"Lower limit of the two-photon phase-error term, sin^2(pi/8)",0.1464,"Tamaki, Lo 2006",0.1464,0.00

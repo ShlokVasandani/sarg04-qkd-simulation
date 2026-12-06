@@ -1,0 +1,64 @@
+{
+ "runs": [
+  {
+   "tag": "ed1",
+   "N": 300000000,
+   "seed": 977,
+   "status": "ok",
+   "qber": 0.020117991149347522,
+   "frac": 0.36842646535339507,
+   "final": 67339,
+   "per_pulse": 0.00022446333333333334,
+   "reason": "",
+   "secs": 30.06
+  },
+  {
+   "tag": "ed33",
+   "N": 300000000,
+   "seed": 977,
+   "status": "abort",
+   "qber": 0.061520022734854754,
+   "frac": 0.3644661681449312,
+   "final": 0,
+   "per_pulse": 0,
+   "reason": "reconciliation leakage exceeds the secret budget",
+   "secs": 60.575
+  },
+  {
+   "tag": "ed1",
+   "N": 1000000000,
+   "seed": 977,
+   "status": "ok",
+   "qber": 0.020051660656431373,
+   "frac": 0.40179876457148955,
+   "final": 263471,
+   "per_pulse": 0.000263471,
+   "reason": "",
+   "secs": 167.26
+  },
+  {
+   "tag": "ed33",
+   "N": 1000000000,
+   "seed": 977,
+   "status": "abort",
+   "qber": 0.061657018464471004,
+   "frac": 0.38759990918024934,
+   "final": 0,
+   "per_pulse": 0,
+   "reason": "reconciliation leakage exceeds the secret budget",
+   "secs": 270.345
+  },
+  {
+   "tag": "ed1",
+   "N": 300000000,
+   "seed": 1954,
+   "status": "ok",
+   "qber": 0.020105265652275797,
+   "frac": 0.36875207206099186,
+   "final": 67014,
+   "per_pulse": 0.00022338,
+   "reason": "",
+   "secs": 301.982
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "runs": [
+  {
+   "tag": "ed33",
+   "N": 3000000000,
+   "seed": 977,
+   "status": "abort",
+   "qber": 0.0616420142311693,
+   "frac": 0.4036811961515171,
+   "final": 0,
+   "per_pulse": 0,
+   "reason": "reconciliation leakage exceeds the secret budget",
+   "secs": 281.224
+  }
+ ]
+}

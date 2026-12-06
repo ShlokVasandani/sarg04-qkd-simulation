@@ -1,0 +1,8 @@
+Variant,Runs with key,QBER %,Sifted bits,Secret fraction %,Key bits (sd)
+A: decoy intensities 0.25/0.05 (default),20/20,2.00,12646,24.2,668 (224)
+A: decoy intensities 0.40/0.10,20/20,2.02,12659,25.4,799 (286)
+A: decoy intensities 0.15/0.02,20/20,2.01,12633,24.5,697 (285)
+"B: baseline (GYS, e_d 1%)",20/20,2.03,12646,24.9,716 (306)
+B: detector efficiency 10%,20/20,1.98,27873,29.6,3054 (467)
+B: dark counts 1e-7,20/20,2.02,12643,24.9,736 (329)
+B: both,20/20,1.98,27870,29.6,3044 (471)

@@ -1,0 +1,7 @@
+Setup,Attack,Runs with key,Sifted bits,Key bits (sd),Secret fraction %
+"fibre 25 km, e_d 1%",no attack,20/20,"12,614",819 (350),25.5
+"fibre 25 km, e_d 1%",beam splitting,20/20,"12,682",679 (427),24.3
+"illustrative 520 nm, 1 m",no attack,20/20,"48,799",13481 (669),47.8
+"illustrative 520 nm, 1 m",beam splitting,20/20,"48,776",13545 (621),48.0
+"illustrative 520 nm, 1 m",PNS,20/20,"48,776",14938 (823),51.2
+"illustrative 520 nm, 1 m","PNS, four-state discrimination",20/20,"48,841",15878 (842),53.3
